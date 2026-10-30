@@ -6,7 +6,7 @@ import { SectionHeading } from "./SectionHeading";
 
 export function LearningJourney() {
   const [activeStep, setActiveStep] = useState(3); // AI Mock Interview highlighted by default
-  const step = journeySteps[activeStep];
+  const step = journeySteps[activeStep] ?? journeySteps[0]!;
 
   return (
     <section id="journey" className="bg-white py-20">
