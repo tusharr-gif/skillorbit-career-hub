@@ -19,6 +19,9 @@ import {
   Play,
   Briefcase,
   ArrowRight,
+  Square,
+  Radio,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -151,9 +154,101 @@ export function AIInterviewStudio({
   };
 
   const stopCamera = () => {
+    stopSpeechRecognition();
     if (stream) {
       stream.getTracks().forEach((track) => track.stop());
       setStream(null);
+    }
+  };
+
+  // Candidate Speech-to-Text Recognition (Mic Input)
+  const [isRecordingAnswer, setIsRecordingAnswer] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(true);
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const accumulatedSpeechRef = useRef<string>("");
+
+  const stopSpeechRecognition = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {
+        // ignore
+      }
+      recognitionRef.current = null;
+    }
+    setIsRecordingAnswer(false);
+  };
+
+  const startSpeechRecognition = () => {
+    const SpeechRecognitionClass =
+      typeof window !== "undefined"
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+
+    if (!SpeechRecognitionClass) {
+      setSpeechSupported(false);
+      setSpeechError("Speech recognition is not natively supported in this browser. You can type your answer directly.");
+      return;
+    }
+
+    try {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {}
+      }
+
+      const recognition = new SpeechRecognitionClass();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-IN"; // Supports English (India), Hinglish, and systems technical terms
+
+      const baseText = userAnswer.trim();
+      accumulatedSpeechRef.current = baseText ? baseText + " " : "";
+
+      recognition.onstart = () => {
+        setIsRecordingAnswer(true);
+        setSpeechError(null);
+      };
+
+      recognition.onresult = (event: any) => {
+        let currentTranscript = "";
+        for (let i = 0; i < event.results.length; ++i) {
+          currentTranscript += event.results[i][0].transcript;
+        }
+        setUserAnswer(accumulatedSpeechRef.current + currentTranscript);
+      };
+
+      recognition.onerror = (event: any) => {
+        console.warn("Speech recognition error:", event.error);
+        if (event.error === "not-allowed") {
+          setSpeechError("Microphone access permission was denied. Please allow microphone in browser.");
+          setIsRecordingAnswer(false);
+        } else if (event.error === "no-speech") {
+          // Ignore transient pause
+        } else {
+          setIsRecordingAnswer(false);
+        }
+      };
+
+      recognition.onend = () => {
+        setIsRecordingAnswer(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (err: any) {
+      console.warn("Speech recognition startup error:", err);
+      setIsRecordingAnswer(false);
+    }
+  };
+
+  const toggleSpeechRecognition = () => {
+    if (isRecordingAnswer) {
+      stopSpeechRecognition();
+    } else {
+      startSpeechRecognition();
     }
   };
 
@@ -163,6 +258,10 @@ export function AIInterviewStudio({
     }
     return () => {
       // cleanup when unmounting
+      stopSpeechRecognition();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
       if (stage === "scorecard") {
         stopCamera();
       }
@@ -226,6 +325,7 @@ export function AIInterviewStudio({
   };
 
   const handleNextQuestion = () => {
+    stopSpeechRecognition();
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -649,31 +749,127 @@ export function AIInterviewStudio({
                       </div>
                     </div>
                   )}
-                  <div className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[10px] text-white">
-                    Candidate · SY CS
+                  <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded bg-black/70 px-2 py-0.5 text-[10px] text-white">
+                    <span>Candidate · SY CS</span>
+                    {isRecordingAnswer && (
+                      <span className="flex items-center gap-1 text-rose-400 font-bold">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-ping" />
+                        🔴 Recording
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {/* Live Speech Answer Box */}
-                <div className="mt-4">
-                  <label className="text-xs font-bold text-slate-400 flex items-center justify-between">
-                    <span>Live Spoken Transcript / Answer</span>
+                {/* Live Speech Answer Box with Direct Voice Mic Controls */}
+                <div className="mt-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-300 flex items-center gap-2">
+                      <span>Candidate Spoken Response</span>
+                      {isRecordingAnswer ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-400 animate-pulse">
+                          <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
+                          🔴 Mic LIVE · Speak Now
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          (Speak via Mic or Type)
+                        </span>
+                      )}
+                    </label>
+
+                    <div className="flex items-center gap-2">
+                      {userAnswer && (
+                        <button
+                          type="button"
+                          onClick={() => setUserAnswer("")}
+                          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-400 transition-colors"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Clear
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setUserAnswer(questions[currentQIndex]?.sampleResponse || "")
+                        }
+                        className="text-[11px] text-royal font-bold hover:underline"
+                      >
+                        Fill Model Answer
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Prominent Speaking Mic Button with Sound Wave Visualizer */}
+                  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-2.5">
                     <button
                       type="button"
-                      onClick={() =>
-                        setUserAnswer(questions[currentQIndex]?.sampleResponse || "")
-                      }
-                      className="text-[11px] text-royal font-bold hover:underline"
+                      onClick={toggleSpeechRecognition}
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition-all shadow-md cursor-pointer",
+                        isRecordingAnswer
+                          ? "bg-rose-600 hover:bg-rose-700 shadow-rose-900/50 scale-102 ring-2 ring-rose-400 animate-pulse"
+                          : "bg-gradient-brand hover:scale-102 shadow-violet-900/40",
+                      )}
                     >
-                      Fill Demo Response
+                      {isRecordingAnswer ? (
+                        <>
+                          <Square className="h-3.5 w-3.5 fill-white" />
+                          <span>Stop Speaking (Mic OFF)</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-4 w-4 text-amber-300" />
+                          <span>🎙️ Speak Answer (Mic ON)</span>
+                        </>
+                      )}
                     </button>
-                  </label>
+
+                    {/* Dynamic Sound Wave visualizer while user is speaking */}
+                    {isRecordingAnswer && (
+                      <div className="flex items-center gap-1 pl-1">
+                        {[40, 75, 95, 60, 100, 80, 50, 90, 65, 30].map((h, i) => (
+                          <div
+                            key={i}
+                            className="w-1 rounded-full bg-rose-400 animate-pulse"
+                            style={{
+                              height: `${(h / 100) * 18 + 4}px`,
+                              animationDuration: `${0.3 + (i % 4) * 0.15}s`,
+                            }}
+                          />
+                        ))}
+                        <span className="ml-2 text-[11px] font-bold text-rose-300">
+                          Listening... bolte rahiye, words transcribe ho rahe hain
+                        </span>
+                      </div>
+                    )}
+
+                    {!isRecordingAnswer && (
+                      <span className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                        <Radio className="h-3 w-3 text-emerald-400" />
+                        Click mic to speak your answer in English or Hinglish
+                      </span>
+                    )}
+                  </div>
+
+                  {speechError && (
+                    <div className="rounded-xl border border-amber-800/40 bg-amber-950/30 p-2.5 text-[11px] text-amber-300 flex items-center gap-2">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{speechError}</span>
+                    </div>
+                  )}
+
                   <textarea
                     rows={3}
                     value={userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
-                    placeholder="Speak into microphone or type your response here..."
-                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-100 placeholder:text-slate-600 focus:border-royal focus:outline-none"
+                    placeholder="Boliye... aapke spoken words automatically yahan transcribe ho jayenge, ya fir aap type bhi kar sakte hain..."
+                    className={cn(
+                      "mt-1 w-full rounded-xl border bg-slate-950 p-3 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none transition-colors",
+                      isRecordingAnswer
+                        ? "border-rose-500/70 ring-1 ring-rose-500/40"
+                        : "border-slate-700 focus:border-royal",
+                    )}
                   />
                 </div>
               </div>
@@ -686,9 +882,9 @@ export function AIInterviewStudio({
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="bg-gradient-brand inline-flex items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md shadow-violet/30 hover:scale-105 active:scale-95"
+                  className="bg-gradient-brand inline-flex items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-md shadow-violet/30 hover:scale-105 active:scale-95 cursor-pointer"
                 >
-                  {currentQIndex === QUESTIONS.length - 1 ? "Complete Interview" : "Submit & Next Question"}
+                  {currentQIndex === questions.length - 1 ? "Complete Interview" : "Submit & Next Question"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
