@@ -17,9 +17,11 @@ import {
   Check,
   FileCheck,
   ExternalLink,
+  AlertCircle,
+  XCircle,
 } from "lucide-react";
-import { QuizEngine } from "./QuizEngine";
-import { AIInterviewStudio } from "./AIInterviewStudio";
+import { QuizEngine, type QuizResultData } from "./QuizEngine";
+import { AIInterviewStudio, type InterviewEvaluationResult } from "./AIInterviewStudio";
 import { cn } from "@/lib/utils";
 
 type TrackStage = "course" | "quiz" | "interview" | "certificate";
@@ -40,7 +42,8 @@ const C_SYLLABUS = [
 export function CLanguageLearningTrack({ onClose }: { onClose?: () => void }) {
   const [stage, setStage] = useState<TrackStage>("course");
   const [syllabus, setSyllabus] = useState(C_SYLLABUS);
-  const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [quizResult, setQuizResult] = useState<QuizResultData | null>(null);
+  const [interviewResult, setInterviewResult] = useState<InterviewEvaluationResult | null>(null);
 
   const completedCount = syllabus.filter((s) => s.completed).length;
   const progressPercent = Math.round((completedCount / syllabus.length) * 100);
@@ -343,10 +346,13 @@ export function CLanguageLearningTrack({ onClose }: { onClose?: () => void }) {
 
           <QuizEngine
             topic="c-language"
-            onPassed={() => {
-              setQuizScore(100);
+            onPassed={(res) => {
+              setQuizResult(res);
             }}
-            onProceedToInterview={() => {
+            onProceedToInterview={(res) => {
+              if (res) {
+                setQuizResult(res);
+              }
               setStage("interview");
               setTimeout(() => {
                 const el = document.getElementById("c-interview-stage");
@@ -378,9 +384,9 @@ export function CLanguageLearningTrack({ onClose }: { onClose?: () => void }) {
             <button
               type="button"
               onClick={() => setStage("certificate")}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800 cursor-pointer"
             >
-              <span>View C Certificate</span>
+              <span>View Track Evaluation Status</span>
               <Award className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -388,70 +394,150 @@ export function CLanguageLearningTrack({ onClose }: { onClose?: () => void }) {
           <AIInterviewStudio
             initialCourse="C Programming Language & Systems Mastery"
             initialTopic="c-language"
-            onCertificateEligible={() => setStage("certificate")}
+            onInterviewComplete={(res) => {
+              setInterviewResult(res);
+            }}
+            onCertificateEligible={(res) => {
+              setInterviewResult(res);
+              setStage("certificate");
+            }}
           />
         </div>
       )}
 
       {/* ================= STAGE 4: CERTIFICATE & BADGE ================= */}
-      {stage === "certificate" && (
-        <div className="p-6 sm:p-10 animate-fade-in text-center max-w-2xl mx-auto space-y-6">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100 text-amber-600 shadow-xl shadow-amber-500/20">
-            <Award className="h-10 w-10" />
-          </div>
-
-          <div>
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
-              ✓ Full Learning Loop Completed
-            </span>
-            <h2 className="font-display mt-3 text-3xl font-black text-slate-900">
-              C Language & Systems Competency Certified!
-            </h2>
-            <p className="text-xs text-slate-500 mt-2 max-w-md mx-auto">
-              You successfully watched the complete C tutorial, scored 100% on the C assessment quiz,
-              and demonstrated technical proficiency in the AI voice interview.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-left text-xs space-y-3">
-            <div className="flex justify-between border-b border-slate-200 pb-2">
-              <span className="text-slate-500 font-bold">Course Completed:</span>
-              <span className="font-bold text-slate-900">C Programming Tutorial (irqbmMNs2Bo)</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-200 pb-2">
-              <span className="text-slate-500 font-bold">Quiz Performance:</span>
-              <span className="font-bold text-emerald-600">Passed (5/5 Correct · 100%)</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-200 pb-2">
-              <span className="text-slate-500 font-bold">AI Interview Result:</span>
-              <span className="font-bold text-[#1C4980]">Certified Score: 88/100 (Campus Ready)</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500 font-bold">Credential ID:</span>
-              <code className="font-mono text-royal font-black">SO-2026-C-LANG-9912</code>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setStage("course")}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+      {stage === "certificate" && (() => {
+        const isEligible = Boolean(quizResult?.passed && interviewResult?.passed);
+        return (
+          <div className="p-6 sm:p-10 animate-fade-in text-center max-w-2xl mx-auto space-y-6">
+            <div
+              className={cn(
+                "mx-auto flex h-20 w-20 items-center justify-center rounded-3xl shadow-xl",
+                isEligible
+                  ? "bg-amber-100 text-amber-600 shadow-amber-500/20"
+                  : "bg-rose-100 text-rose-600 shadow-rose-500/20",
+              )}
             >
-              Review C Course Again
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (onClose) onClose();
-              }}
-              className="rounded-xl bg-[#1C4980] px-5 py-2.5 text-xs font-black text-white hover:bg-[#163a66] shadow-md"
-            >
-              Back to L&P Hub
-            </button>
+              {isEligible ? <Award className="h-10 w-10" /> : <AlertCircle className="h-10 w-10" />}
+            </div>
+
+            <div>
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-black",
+                  isEligible
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-rose-100 text-rose-800",
+                )}
+              >
+                {isEligible
+                  ? "✓ Full Learning Loop Completed · Certified"
+                  : "⚠️ Certification Requirements Not Yet Met"}
+              </span>
+              <h2 className="font-display mt-3 text-3xl font-black text-slate-900">
+                {isEligible
+                  ? "C Language & Systems Competency Certified!"
+                  : "C Track Assessment Incomplete"}
+              </h2>
+              <p className="text-xs text-slate-500 mt-2 max-w-md mx-auto">
+                {isEligible
+                  ? `You successfully watched the tutorial, scored ${quizResult?.percentage}% on the quiz, and demonstrated competency with ${interviewResult?.score}/100 in the AI voice interview.`
+                  : "To earn the certified credential, you must score at least 60% in both the C Assessment Quiz and the AI Voice Mock Interview."}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-left text-xs space-y-3">
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">Course Completed:</span>
+                <span className="font-bold text-slate-900">C Programming Tutorial (irqbmMNs2Bo)</span>
+              </div>
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">Quiz Performance:</span>
+                {quizResult ? (
+                  <span
+                    className={cn(
+                      "font-bold",
+                      quizResult.passed ? "text-emerald-600" : "text-rose-600",
+                    )}
+                  >
+                    {quizResult.passed ? "Passed" : "Failed"} ({quizResult.correctCount}/{quizResult.totalQuestions} Correct · {quizResult.percentage}%)
+                  </span>
+                ) : (
+                  <span className="font-bold text-slate-500">Not Completed (0%)</span>
+                )}
+              </div>
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">AI Interview Result:</span>
+                {interviewResult ? (
+                  <span
+                    className={cn(
+                      "font-bold",
+                      interviewResult.passed ? "text-[#1C4980]" : "text-rose-600",
+                    )}
+                  >
+                    {interviewResult.passed
+                      ? `Certified Score: ${interviewResult.score}/100 (Campus Ready)`
+                      : `Score: ${interviewResult.score}/100 (Failed · Minimum 60% Required)`}
+                  </span>
+                ) : (
+                  <span className="font-bold text-slate-500">Not Attempted / Pending</span>
+                )}
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-bold">Certification Status:</span>
+                {isEligible ? (
+                  <code className="font-mono text-emerald-700 font-black">
+                    SO-2026-C-LANG-9912 (Active)
+                  </code>
+                ) : (
+                  <span className="font-bold text-rose-600">Locked (Retake required)</span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              {(!quizResult || !quizResult.passed) && (
+                <button
+                  type="button"
+                  onClick={() => setStage("quiz")}
+                  className="rounded-xl bg-[#1C4980] px-4 py-2.5 text-xs font-black text-white hover:bg-[#163a66] shadow-md cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 inline mr-1" />
+                  Retake C Quiz
+                </button>
+              )}
+
+              {(!interviewResult || !interviewResult.passed) && (
+                <button
+                  type="button"
+                  onClick={() => setStage("interview")}
+                  className="rounded-xl bg-purple-700 px-4 py-2.5 text-xs font-black text-white hover:bg-purple-800 shadow-md cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 inline mr-1" />
+                  Retake AI Voice Interview
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setStage("course")}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Review C Course
+              </button>
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-black text-white hover:bg-slate-800 shadow-md cursor-pointer"
+                >
+                  Back to L&P Hub
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

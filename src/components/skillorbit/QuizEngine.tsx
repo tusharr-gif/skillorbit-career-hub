@@ -152,10 +152,17 @@ const C_QUIZ_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
+export interface QuizResultData {
+  correctCount: number;
+  totalQuestions: number;
+  percentage: number;
+  passed: boolean;
+}
+
 interface QuizEngineProps {
   topic?: "c-language" | "dsa" | "general";
-  onPassed?: () => void;
-  onProceedToInterview?: () => void;
+  onPassed?: (result: QuizResultData) => void;
+  onProceedToInterview?: (result?: QuizResultData) => void;
 }
 
 export function QuizEngine({
@@ -196,9 +203,16 @@ export function QuizEngine({
   const handleSubmit = () => {
     setSubmitted(true);
     const score = calculateScore();
-    const passed = score >= 3;
+    const percentage = Math.round((score / questions.length) * 100);
+    const passed = percentage >= 60;
+    const result: QuizResultData = {
+      correctCount: score,
+      totalQuestions: questions.length,
+      percentage,
+      passed,
+    };
     if (passed && onPassed) {
-      onPassed();
+      onPassed(result);
     }
   };
 
@@ -215,8 +229,14 @@ export function QuizEngine({
   const currentQ = questions[currentIndex]!;
 
   const handleProceed = () => {
+    const result: QuizResultData = {
+      correctCount: score,
+      totalQuestions: questions.length,
+      percentage,
+      passed,
+    };
     if (onProceedToInterview) {
-      onProceedToInterview();
+      onProceedToInterview(result);
     } else {
       window.location.href = "/interview";
     }

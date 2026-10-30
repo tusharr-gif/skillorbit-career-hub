@@ -22,13 +22,38 @@ import {
   Square,
   Radio,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+export interface EvaluatedQuestion {
+  id: number;
+  question: string;
+  userResponse: string;
+  status: "unattempted" | "incorrect" | "partially_correct" | "proficient";
+  score: number;
+  feedback: string;
+  matchedKeywords: string[];
+}
+
+export interface InterviewEvaluationResult {
+  score: number;
+  passed: boolean;
+  attemptedCount: number;
+  totalQuestions: number;
+  evaluatedQuestions: EvaluatedQuestion[];
+  rubric: {
+    dim: string;
+    score: number;
+    desc: string;
+  }[];
+}
 
 interface AIInterviewStudioProps {
   initialCourse?: string;
   initialTopic?: "c-language" | "general";
-  onCertificateEligible?: () => void;
+  onCertificateEligible?: (result: InterviewEvaluationResult) => void;
+  onInterviewComplete?: (result: InterviewEvaluationResult) => void;
 }
 
 type Stage = "lobby" | "device-check" | "in-session" | "scorecard";
@@ -39,6 +64,7 @@ const QUESTIONS = [
     question:
       "Welcome! Let's start with algorithms. Could you explain the difference between BFS and DFS traversal on a graph, and in what scenario is BFS strictly preferred?",
     idealFocus: "Shortest path in unweighted graphs, queue vs stack implementation, level-order processing.",
+    keywords: ["bfs", "dfs", "queue", "stack", "fifo", "lifo", "level", "shortest", "path", "unweighted", "graph", "recursion"],
     sampleResponse:
       "BFS traverses level by level using a FIFO queue, making it ideal for finding the shortest path in unweighted graphs. DFS explores as deep as possible using recursion or a stack, which is suited for topological sorting, cycle detection, and maze backtracking.",
   },
@@ -47,6 +73,7 @@ const QUESTIONS = [
     question:
       "Great. Now regarding frontend architecture: how does React 19 differ in rendering mechanisms, and how would you optimize performance for high-frequency state updates?",
     idealFocus: "Concurrent features, useTransition, memoization, virtualization, debouncing.",
+    keywords: ["react", "compiler", "memo", "action", "transition", "concurrent", "virtual", "throttle", "debounce", "render", "state"],
     sampleResponse:
       "React 19 optimizes rendering with automatic compiler memoization, actions, and enhanced concurrent rendering. For high-frequency state updates, I use useTransition to mark non-urgent updates, virtualize long lists, and throttle rapid event handlers.",
   },
@@ -55,6 +82,7 @@ const QUESTIONS = [
     question:
       "In a distributed system, how would you design an idempotency key mechanism for payment or course enrollment APIs to prevent double charging?",
     idealFocus: "Unique token, Redis/PostgreSQL atomic locks, cache TTL, deterministic response replay.",
+    keywords: ["idempotency", "redis", "key", "token", "atomic", "cache", "duplicate", "replay", "ttl", "header", "lock"],
     sampleResponse:
       "The client sends a unique Idempotency-Key header with the request. The backend checks a fast key-value store like Redis using atomic SETNX. If processing, subsequent requests wait or reject. Once completed, the response is cached and replayed for duplicate tokens within a 24-hour window.",
   },
@@ -63,6 +91,7 @@ const QUESTIONS = [
     question:
       "Lastly, tell me about a challenging bug you encountered in one of your college projects and how you systematically diagnosed and resolved it.",
     idealFocus: "STAR method: Situation, Task, Action, Result, debugging tooling, test verification.",
+    keywords: ["bug", "debug", "devtools", "inspector", "race", "websocket", "state", "test", "isolated", "fixed", "log", "reproduce"],
     sampleResponse:
       "During our college mini project, we noticed erratic state synchronization between WebSockets and our local store. I used Chrome DevTools network throttler and WebSocket frame inspector to isolate race conditions, then implemented optimistic updates with rollback mechanisms, eliminating the glitch.",
   },
@@ -74,6 +103,7 @@ const C_INTERVIEW_QUESTIONS = [
     question:
       "Welcome! Today we will evaluate your C Programming and Systems Foundations. To start: could you explain how pointers work in C, what pointer arithmetic does, and why pointer types matter during arithmetic operations?",
     idealFocus: "Memory addresses, dereferencing, sizeof(type) arithmetic step, void* limitations.",
+    keywords: ["pointer", "address", "memory", "dereference", "sizeof", "type", "byte", "scale", "arithmetic", "buffer", "index"],
     sampleResponse:
       "A pointer stores the memory address of a variable. Pointer arithmetic automatically scales by sizeof(datatype) — incrementing an int* moves forward by 4 bytes. This enables direct buffer indexing and memory-mapped hardware access.",
   },
@@ -82,6 +112,7 @@ const C_INTERVIEW_QUESTIONS = [
     question:
       "Now regarding dynamic memory management: how does malloc() differ from calloc(), and how do you detect and prevent memory leaks and dangling pointers in production C code?",
     idealFocus: "Heap allocation, zero-initialization, free(), setting to NULL, Valgrind/ASan.",
+    keywords: ["malloc", "calloc", "heap", "zero", "free", "leak", "dangling", "null", "valgrind", "uninitialized", "asan", "allocate"],
     sampleResponse:
       "Both allocate heap memory, but calloc() zeroes all bytes and accepts item count and size, while malloc() leaves memory uninitialized. Memory leaks are prevented by pairing every allocation with free(), setting freed pointers to NULL, and using Valgrind or AddressSanitizer.",
   },
@@ -90,6 +121,7 @@ const C_INTERVIEW_QUESTIONS = [
     question:
       "How does stack memory differ from heap memory in C, and what are the primary root causes of Segmentation Faults (SIGSEGV)?",
     idealFocus: "Stack frames, automatic vs manual lifetime, buffer overflows, null dereference, string null terminator.",
+    keywords: ["stack", "heap", "sigsegv", "segmentation", "fault", "overflow", "null", "bound", "crash", "frame", "boundary", "memory"],
     sampleResponse:
       "Stack memory is managed automatically by function stack frames with fast push/pop allocation, while heap memory requires manual allocation with malloc(). Segmentation faults occur when a program attempts to access memory it doesn't own — such as dereferencing NULL or writing past array boundaries.",
   },
@@ -98,6 +130,7 @@ const C_INTERVIEW_QUESTIONS = [
     question:
       "Lastly, explain struct padding and memory alignment in C. Why might sizeof(struct { char a; int b; }) be 8 bytes instead of 5 bytes on modern architectures?",
     idealFocus: "CPU memory bus cycles, word boundaries, compiler padding bytes, #pragma pack.",
+    keywords: ["padding", "alignment", "align", "boundary", "word", "byte", "cpu", "bus", "struct", "multiple", "pragma", "cycles"],
     sampleResponse:
       "Modern CPUs access memory most efficiently on naturally aligned word boundaries. Compilers insert 3 padding bytes after char a so that int b starts at a memory address divisible by 4, optimizing CPU fetch cycles.",
   },
@@ -314,6 +347,148 @@ export function AIInterviewStudio({
     }
   };
 
+  const [evaluationResult, setEvaluationResult] = useState<InterviewEvaluationResult | null>(null);
+
+  const evaluateAllResponsesFromList = (answers: string[]): InterviewEvaluationResult => {
+    const evaluatedQuestions = questions.map((q, idx) => {
+      const response = (answers[idx] || "").trim();
+      const lower = response.toLowerCase();
+
+      // 1. Unattempted
+      if (!response || response.length === 0) {
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: "Skipped / No Answer Recorded",
+          status: "unattempted" as const,
+          score: 0,
+          feedback: "No spoken or typed answer was recorded for this question. Question was skipped.",
+          matchedKeywords: [],
+        };
+      }
+
+      // 2. Too short / inadequate
+      if (response.length < 15) {
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: response,
+          status: "incorrect" as const,
+          score: 18,
+          feedback: "Answer is too brief or incomplete to demonstrate technical competency.",
+          matchedKeywords: [],
+        };
+      }
+
+      // 3. Keyword matching & relevance
+      const matched = q.keywords.filter((kw) => lower.includes(kw.toLowerCase()));
+      const wordCount = response.split(/\s+/).length;
+
+      if (matched.length === 0) {
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: response,
+          status: "incorrect" as const,
+          score: 28,
+          feedback: `Response did not cover required core technical concepts (${q.idealFocus}).`,
+          matchedKeywords: [],
+        };
+      } else if (matched.length === 1) {
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: response,
+          status: "partially_correct" as const,
+          score: 52,
+          feedback: `Mentioned basic concept "${matched[0]}", but lacked deeper explanation of mechanics and memory behavior.`,
+          matchedKeywords: matched,
+        };
+      } else if (matched.length === 2) {
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: response,
+          status: "partially_correct" as const,
+          score: 72,
+          feedback: `Good attempt covering ${matched.join(" & ")}. Demonstrated sound conceptual direction.`,
+          matchedKeywords: matched,
+        };
+      } else {
+        const calculatedScore = Math.min(
+          96,
+          82 + (matched.length - 3) * 4 + (wordCount >= 20 ? 6 : 0),
+        );
+        return {
+          id: q.id,
+          question: q.question,
+          userResponse: response,
+          status: "proficient" as const,
+          score: calculatedScore,
+          feedback: `Strong technical response explaining ${matched.slice(0, 4).join(", ")} clearly.`,
+          matchedKeywords: matched,
+        };
+      }
+    });
+
+    const sumScore = evaluatedQuestions.reduce((acc, curr) => acc + curr.score, 0);
+    const overallScore = Math.round(sumScore / evaluatedQuestions.length);
+    const passed = overallScore >= 60;
+    const attemptedCount = evaluatedQuestions.filter((eq) => eq.status !== "unattempted").length;
+
+    const rubric = [
+      {
+        dim: "Domain Knowledge",
+        score: Math.min(100, Math.max(10, Math.round(overallScore * 1.02))),
+        desc:
+          overallScore >= 60
+            ? "Accurate understanding of fundamental systems, pointers, and memory lifecycles."
+            : "Significant gaps in foundational architecture; core concepts omitted or inaccurate.",
+      },
+      {
+        dim: "Technical Accuracy",
+        score: Math.min(100, Math.max(10, Math.round(overallScore * 0.98))),
+        desc:
+          overallScore >= 60
+            ? "Well-structured explanations using precise terminology and logical pacing."
+            : "Missing key technical mechanics and terminology required for production systems.",
+      },
+      {
+        dim: "Problem Solving & Memory Safety",
+        score: Math.min(100, Math.max(10, Math.round(overallScore * 0.95))),
+        desc:
+          overallScore >= 60
+            ? "Identified memory hazards (leaks, SIGSEGV) with sound defensive strategies."
+            : "Did not identify key edge cases, null dereferencing or boundary violations.",
+      },
+      {
+        dim: "Fluency & Response Completeness",
+        score: Math.min(
+          100,
+          Math.max(10, Math.round((attemptedCount / evaluatedQuestions.length) * 100)),
+        ),
+        desc: `${attemptedCount} of ${evaluatedQuestions.length} questions attempted during the voice session.`,
+      },
+      {
+        dim: "Architectural Tradeoffs",
+        score: Math.min(100, Math.max(10, Math.round(overallScore * 0.92))),
+        desc:
+          overallScore >= 60
+            ? "Solid understanding of stack vs heap, padding vs memory density."
+            : "Needs to review trade-offs between dynamic allocation and stack efficiency.",
+      },
+    ];
+
+    return {
+      score: overallScore,
+      passed,
+      attemptedCount,
+      totalQuestions: evaluatedQuestions.length,
+      evaluatedQuestions,
+      rubric,
+    };
+  };
+
   const handleStartSession = () => {
     setStage("in-session");
     setCurrentQIndex(0);
@@ -324,15 +499,24 @@ export function AIInterviewStudio({
     }, 600);
   };
 
+  const handleResetInterview = () => {
+    setUserTranscriptList([]);
+    setUserAnswer("");
+    setCurrentQIndex(0);
+    setSecondsRemaining(600);
+    setEvaluationResult(null);
+    setStage("lobby");
+  };
+
   const handleNextQuestion = () => {
     stopSpeechRecognition();
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
 
+    const recordedAnswer = userAnswer.trim();
     const updatedAnswers = [...userTranscriptList];
-    updatedAnswers[currentQIndex] =
-      userAnswer.trim() || questions[currentQIndex]?.sampleResponse || "Response recorded.";
+    updatedAnswers[currentQIndex] = recordedAnswer;
     setUserTranscriptList(updatedAnswers);
     setUserAnswer("");
 
@@ -343,11 +527,16 @@ export function AIInterviewStudio({
         speakCurrentQuestion(questions[nextIdx]!.question);
       }, 400);
     } else {
-      // Finished all questions!
+      // Finished all questions! Evaluate real candidate answers!
       stopCamera();
+      const evalResult = evaluateAllResponsesFromList(updatedAnswers);
+      setEvaluationResult(evalResult);
       setStage("scorecard");
-      if (onCertificateEligible) {
-        onCertificateEligible();
+      if (onInterviewComplete) {
+        onInterviewComplete(evalResult);
+      }
+      if (evalResult.passed && onCertificateEligible) {
+        onCertificateEligible(evalResult);
       }
     }
   };
@@ -894,150 +1083,307 @@ export function AIInterviewStudio({
       )}
 
       {/* ================= STAGE 4: SCORECARD / REPORT ================= */}
-      {stage === "scorecard" && (
-        <div className="p-6 sm:p-10 animate-fade-in">
-          {/* Top Result Banner */}
-          <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-white p-6 sm:p-8">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Interview Completed · Evaluation Certified
-                </span>
-                <h3 className="font-display mt-3 text-2xl font-black text-navy sm:text-3xl">
-                  Overall Candidate Score: 86 / 100
-                </h3>
-                <p className="mt-1 text-sm text-navy-soft">
-                  Candidate: <strong>Student Applicant</strong> · Target: <strong>{selectedRole}</strong>
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-emerald-300 bg-white p-5 text-center shadow-md">
-                <span className="text-[10px] font-black text-navy-soft uppercase">Recommendation</span>
-                <p className="font-display mt-1 text-lg font-black text-emerald-700">
-                  READY FOR CAMPUS HIRING
-                </p>
-                <p className="text-[11px] text-navy-soft font-semibold">Percentile: Top 4%</p>
-              </div>
-            </div>
-          </div>
-
-          {/* 5-Dimension Rubric Breakdown (Blueprint Section 4) */}
-          <div className="mt-8">
-            <h4 className="font-display text-lg font-black text-navy">
-              Competency Rubric Evaluation
-            </h4>
-            <p className="text-xs text-navy-soft">
-              Detailed breakdown across standard technical evaluation dimensions
-            </p>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  dim: "Domain Knowledge",
-                  score: 88,
-                  desc: "Accurate understanding of graph algorithms, time complexities and state lifecycles.",
-                },
-                {
-                  dim: "Communication Clarity",
-                  score: 85,
-                  desc: "Well-structured explanations; clear terminology and logical pacing.",
-                },
-                {
-                  dim: "Problem Solving",
-                  score: 84,
-                  desc: "Logical decomposition of challenges into modular steps and edge conditions.",
-                },
-                {
-                  dim: "Confidence & Fluency",
-                  score: 90,
-                  desc: "Smooth articulation without hesitation; responsive to follow-up questions.",
-                },
-                {
-                  dim: "Reflection & Tradeoffs",
-                  score: 82,
-                  desc: "Good grasp of architectural tradeoffs (BFS vs DFS, client vs server render).",
-                },
-              ].map((r) => (
-                <div key={r.dim} className="rounded-2xl border border-border bg-slate-50/70 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy">{r.dim}</span>
-                    <span className="font-display text-sm font-black text-royal">{r.score}%</span>
-                  </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="bg-gradient-brand h-full rounded-full"
-                      style={{ width: `${r.score}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-navy-soft">{r.desc}</p>
+      {stage === "scorecard" && (() => {
+        const res = evaluationResult || evaluateAllResponsesFromList(userTranscriptList);
+        return (
+          <div className="p-6 sm:p-10 animate-fade-in space-y-8">
+            {/* Top Result Banner */}
+            <div
+              className={cn(
+                "rounded-3xl border p-6 sm:p-8 transition-all",
+                res.passed
+                  ? "border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-white"
+                  : "border-rose-200 bg-gradient-to-br from-rose-50 via-amber-50 to-white",
+              )}
+            >
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black",
+                      res.passed
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800",
+                    )}
+                  >
+                    {res.passed ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Interview Cleared · Passing Threshold Met (≥60%)
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="h-4 w-4" />
+                        Passing Threshold Not Met · Minimum 60% Required
+                      </>
+                    )}
+                  </span>
+                  <h3 className="font-display mt-3 text-2xl font-black text-navy sm:text-3xl">
+                    Overall Candidate Score: {res.score} / 100
+                  </h3>
+                  <p className="mt-1 text-sm text-navy-soft">
+                    Candidate: <strong>Student Applicant</strong> · Role:{" "}
+                    <strong>{selectedRole}</strong> · Attempted:{" "}
+                    <strong>
+                      {res.attemptedCount} of {res.totalQuestions} Questions
+                    </strong>
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Strengths & Improvement Suggestions */}
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-              <h5 className="font-display text-sm font-bold text-emerald-700 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4" />
-                Demonstrated Strengths
-              </h5>
-              <ul className="mt-3 space-y-2 text-xs text-navy-soft">
-                <li>• Strong explanation of BFS shortest-path characteristics.</li>
-                <li>• Good awareness of Redis idempotency keys for payment APIs.</li>
-                <li>• Articulate problem-solving structure using Situation-Task-Action-Result.</li>
-              </ul>
+                <div
+                  className={cn(
+                    "rounded-2xl border p-5 text-center shadow-md",
+                    res.passed
+                      ? "border-emerald-300 bg-white"
+                      : "border-rose-300 bg-white",
+                  )}
+                >
+                  <span className="text-[10px] font-black text-navy-soft uppercase">
+                    Evaluation Verdict
+                  </span>
+                  <p
+                    className={cn(
+                      "font-display mt-1 text-lg font-black",
+                      res.passed ? "text-emerald-700" : "text-rose-700",
+                    )}
+                  >
+                    {res.passed ? "READY FOR CAMPUS HIRING" : "NEEDS IMPROVEMENT · RETAKE"}
+                  </p>
+                  <p className="text-[11px] text-navy-soft font-semibold">
+                    {res.passed
+                      ? "Certified Competency Achieved"
+                      : "Passing Score: 60% Required"}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-              <h5 className="font-display text-sm font-bold text-amber-700 flex items-center gap-2">
-                <AlertCircle className="h-4 w-4" />
-                Actionable Improvement Areas
-              </h5>
-              <ul className="mt-3 space-y-2 text-xs text-navy-soft">
-                <li>• Mention memory profiling tools (like Chrome Heap Snapshot) for leak diagnosis.</li>
-                <li>• Deepen discussion on React Server Actions error handling semantics.</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Certificate & Next Steps Callout */}
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-navy p-6 text-white sm:flex-row">
+            {/* Question-by-Question Real-Time Evaluation Breakdown */}
             <div>
-              <p className="font-display text-base font-bold">
-                🎉 Verified Skill Certificate Unlocked!
-              </p>
-              <p className="text-xs text-slate-300">
-                You have satisfied the entire 6-step Learning-to-Interview pathway requirements.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div>
+                  <h4 className="font-display text-lg font-black text-navy">
+                    Real-Time Question Responses & AI Grading
+                  </h4>
+                  <p className="text-xs text-navy-soft">
+                    Exact breakdown of your spoken voice answers and AI evaluation scoring
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <span className="rounded-lg bg-emerald-100 px-2 py-1 text-emerald-800">
+                    {res.evaluatedQuestions.filter((q) => q.status === "proficient").length} Proficient
+                  </span>
+                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-amber-800">
+                    {res.evaluatedQuestions.filter((q) => q.status === "partially_correct").length} Partial
+                  </span>
+                  <span className="rounded-lg bg-rose-100 px-2 py-1 text-rose-800">
+                    {res.evaluatedQuestions.filter((q) => q.status === "incorrect" || q.status === "unattempted").length} Incomplete
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-4">
+                {res.evaluatedQuestions.map((eq, i) => (
+                  <div
+                    key={eq.id}
+                    className={cn(
+                      "rounded-2xl border p-5 transition-all text-xs",
+                      eq.status === "proficient" && "border-emerald-200 bg-emerald-50/30",
+                      eq.status === "partially_correct" && "border-amber-200 bg-amber-50/30",
+                      (eq.status === "incorrect" || eq.status === "unattempted") &&
+                        "border-rose-200 bg-rose-50/30",
+                    )}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3 border-border/60">
+                      <div className="max-w-2xl">
+                        <span className="font-bold text-navy-soft text-[11px]">
+                          Question {i + 1}
+                        </span>
+                        <p className="font-semibold text-navy mt-0.5 text-sm">
+                          "{eq.question}"
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-[11px] font-black uppercase",
+                            eq.status === "proficient" && "bg-emerald-100 text-emerald-800",
+                            eq.status === "partially_correct" && "bg-amber-100 text-amber-800",
+                            eq.status === "incorrect" && "bg-rose-100 text-rose-800",
+                            eq.status === "unattempted" && "bg-slate-200 text-slate-700",
+                          )}
+                        >
+                          {eq.status === "unattempted"
+                            ? "Skipped / Unattempted"
+                            : eq.status === "incorrect"
+                              ? "Needs Work"
+                              : eq.status === "partially_correct"
+                                ? "Partially Correct"
+                                : "Proficient"}
+                        </span>
+                        <span
+                          className={cn(
+                            "font-display text-base font-black px-2 py-0.5 rounded-lg",
+                            eq.score >= 70
+                              ? "text-emerald-700 bg-emerald-100"
+                              : eq.score >= 50
+                                ? "text-amber-700 bg-amber-100"
+                                : "text-rose-700 bg-rose-100",
+                          )}
+                        >
+                          {eq.score} / 100
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Candidate Recorded Voice Answer */}
+                    <div className="mt-3">
+                      <span className="text-[11px] font-bold text-navy-soft">
+                        Your Spoken Transcript:
+                      </span>
+                      <div
+                        className={cn(
+                          "mt-1 rounded-xl p-3 font-mono text-xs leading-relaxed",
+                          eq.status === "unattempted"
+                            ? "bg-slate-100 text-slate-500 italic"
+                            : "bg-white border border-border text-slate-800",
+                        )}
+                      >
+                        {eq.userResponse}
+                      </div>
+                    </div>
+
+                    {/* AI Feedback */}
+                    <div className="mt-2.5 flex items-start gap-2 text-slate-600 bg-white/70 p-3 rounded-xl border border-border/50">
+                      <Sparkles className="h-4 w-4 text-violet-600 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-900">AI Recruiter Evaluation: </span>
+                        <span>{eq.feedback}</span>
+                        {eq.matchedKeywords.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1 items-center">
+                            <span className="text-[10px] font-bold text-slate-500">
+                              Identified Concepts:
+                            </span>
+                            {eq.matchedKeywords.map((kw) => (
+                              <span
+                                key={kw}
+                                className="rounded bg-blue-50 border border-blue-200 px-1.5 py-0.2 text-[10px] text-blue-700 font-semibold"
+                              >
+                                {kw}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  alert(
-                    "Certificate generated and added to your Profile and My Dashboard! Credential ID: SO-2026-DSA-8849",
-                  );
-                }}
-                className="bg-gradient-brand inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-lg hover:scale-105 active:scale-95"
-              >
-                <Award className="h-4 w-4" />
-                Claim Certificate
-              </button>
-              <button
-                type="button"
-                onClick={() => setStage("lobby")}
-                className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800"
-              >
-                <RotateCcw className="h-3.5 w-3.5 inline mr-1" />
-                Retake
-              </button>
+            {/* 5-Dimension Rubric Breakdown */}
+            <div>
+              <h4 className="font-display text-lg font-black text-navy">
+                Competency Rubric Evaluation
+              </h4>
+              <p className="text-xs text-navy-soft">
+                Dynamic evaluation based on actual answers given during this interview session
+              </p>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {res.rubric.map((r) => (
+                  <div key={r.dim} className="rounded-2xl border border-border bg-slate-50/70 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-navy">{r.dim}</span>
+                      <span
+                        className={cn(
+                          "font-display text-sm font-black",
+                          r.score >= 60 ? "text-emerald-700" : "text-rose-700",
+                        )}
+                      >
+                        {r.score}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-500",
+                          r.score >= 60 ? "bg-emerald-600" : "bg-rose-500",
+                        )}
+                        style={{ width: `${r.score}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-navy-soft">{r.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
+
+            {/* Bottom Decision & Actions */}
+            {res.passed ? (
+              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#1C4980] p-6 text-white sm:flex-row shadow-xl">
+                <div>
+                  <p className="font-display text-base font-bold">
+                    🎉 Verified Competency Standard Achieved!
+                  </p>
+                  <p className="text-xs text-blue-100">
+                    You scored {res.score}/100 and demonstrated technical proficiency in the voice interview.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onCertificateEligible) {
+                        onCertificateEligible(res);
+                      } else {
+                        alert(
+                          `Certificate generated and added to your Profile! Score: ${res.score}/100`,
+                        );
+                      }
+                    }}
+                    className="bg-[#FFC500] hover:bg-amber-400 text-slate-900 inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-black shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <Award className="h-4 w-4" />
+                    View Certificate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetInterview}
+                    className="rounded-xl border border-white/20 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 inline mr-1" />
+                    Retake Interview
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-rose-300 bg-rose-50 p-6 text-slate-900 sm:flex-row shadow-lg">
+                <div>
+                  <p className="font-display text-base font-bold text-rose-900 flex items-center gap-2">
+                    <AlertCircle className="h-5 w-5 text-rose-600" />
+                    Certification Locked — Minimum 60% Passing Score Required
+                  </p>
+                  <p className="text-xs text-rose-700 mt-1">
+                    Your current score is <strong>{res.score}/100</strong>. Because some questions were unattempted or answered inadequately, certification is withheld until passing criteria are met.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleResetInterview}
+                  className="bg-rose-600 hover:bg-rose-700 inline-flex items-center gap-1.5 rounded-xl px-6 py-3 text-xs font-black text-white shadow-lg hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Retake AI Voice Interview Now
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
