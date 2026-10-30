@@ -1,8 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Orbit } from "lucide-react";
-import { Navbar } from "@/components/skillorbit/Navbar";
-import { Footer } from "@/components/skillorbit/Footer";
-import { AuthCard } from "@/routes/login";
+import { createFileRoute } from "@tanstack/react-router";
+import { AuthCard } from "@/components/skillorbit/AuthCard";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -22,5 +19,3 @@ export const Route = createFileRoute("/signup")({
   }),
   component: () => <AuthCard mode="signup" />,
 });
-
-export { Link };

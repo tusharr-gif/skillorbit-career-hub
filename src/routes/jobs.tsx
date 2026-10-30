@@ -22,7 +22,7 @@ export const Route = createFileRoute("/jobs")({
     <SectionPage
       icon={Building2}
       title="Job board opening soon"
-      description "Fresher-friendly roles from 1,200+ hiring partners, matched to your verified skills."
+      description="Fresher-friendly roles from 1,200+ hiring partners, matched to your verified skills."
       ctaLabel="Get notified"
     />
   ),
