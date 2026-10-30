@@ -132,9 +132,9 @@ export function Hero() {
           </div>
 
           {/* Visual collage */}
-          <div className="relative hidden h-[460px] lg:block" aria-hidden>
+          <div className="relative hidden h-[440px] lg:block" aria-hidden>
             {/* Main card */}
-            <div className="animate-float absolute top-6 left-4 w-[300px] rounded-3xl border border-border bg-white p-5 shadow-xl shadow-navy/10">
+            <div className="animate-float absolute top-0 left-0 w-[290px] rounded-3xl border border-border bg-white p-5 shadow-xl shadow-navy/10">
               <div className="flex items-center gap-3">
                 <span className="bg-gradient-brand flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white">
                   AI
@@ -160,7 +160,7 @@ export function Hero() {
 
             {/* Progress card */}
             <div
-              className="animate-float-slow absolute right-0 bottom-24 w-[260px] rounded-3xl border border-border bg-white p-5 shadow-xl shadow-navy/10"
+              className="animate-float-slow absolute top-10 right-0 w-[250px] rounded-3xl border border-border bg-white p-5 shadow-xl shadow-navy/10"
               style={{ "--float-rotate": "1.5deg" } as React.CSSProperties}
             >
               <p className="text-xs font-bold tracking-wide text-navy-soft uppercase">
@@ -188,18 +188,9 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Offer chip */}
-            <div className="animate-float absolute bottom-2 left-10 flex items-center gap-2.5 rounded-2xl border border-border bg-white px-4 py-3 shadow-lg shadow-navy/10">
-              <BadgeCheck className="h-5 w-5 text-royal" />
-              <div>
-                <p className="text-xs font-bold text-navy">Certificate unlocked</p>
-                <p className="text-[10px] font-semibold text-navy-soft">SQL Foundations</p>
-              </div>
-            </div>
-
             {/* Rating chip */}
             <div
-              className="animate-float-slow absolute top-2 right-10 flex items-center gap-2 rounded-2xl border border-border bg-white px-4 py-2.5 shadow-lg shadow-navy/10"
+              className="animate-float-slow absolute top-[46%] left-6 flex items-center gap-2 rounded-2xl border border-border bg-white px-4 py-2.5 shadow-lg shadow-navy/10"
               style={{ "--float-rotate": "-2deg" } as React.CSSProperties}
             >
               <div className="flex">
@@ -210,9 +201,18 @@ export function Hero() {
               <p className="text-xs font-bold text-navy">4.9 · 120k reviews</p>
             </div>
 
+            {/* Certificate chip */}
+            <div className="animate-float absolute bottom-16 left-24 flex items-center gap-2.5 rounded-2xl border border-border bg-white px-4 py-3 shadow-lg shadow-navy/10">
+              <BadgeCheck className="h-5 w-5 text-royal" />
+              <div>
+                <p className="text-xs font-bold text-navy">Certificate unlocked</p>
+                <p className="text-[10px] font-semibold text-navy-soft">SQL Foundations</p>
+              </div>
+            </div>
+
             {/* Hiring chip */}
             <div
-              className="animate-float absolute top-1/2 right-2 flex items-center gap-2 rounded-2xl border border-border bg-white px-4 py-2.5 shadow-lg shadow-navy/10"
+              className="animate-float-slow absolute right-4 bottom-2 flex items-center gap-2 rounded-2xl border border-border bg-white px-4 py-2.5 shadow-lg shadow-navy/10"
               style={{ "--float-rotate": "2deg" } as React.CSSProperties}
             >
               <TrendingUp className="h-4 w-4 text-violet" />
