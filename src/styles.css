@@ -32,6 +32,9 @@
   --color-navy-soft: var(--navy-soft);
   --color-royal: var(--royal);
   --color-violet: var(--violet);
+  --color-unstop-blue: var(--unstop-blue);
+  --color-unstop-yellow: var(--unstop-yellow);
+  --color-unstop-yellow-soft: var(--unstop-yellow-soft);
   --color-sky-soft: var(--sky-soft);
   --color-lavender: var(--lavender);
   --color-background: var(--background);
@@ -146,16 +149,19 @@
 }
 
 :root {
-  --navy: oklch(0.235 0.058 267);
-  --navy-soft: oklch(0.42 0.055 267);
-  --royal: oklch(0.53 0.21 264);
-  --violet: oklch(0.52 0.22 296);
-  --sky-soft: oklch(0.94 0.03 255);
-  --lavender: oklch(0.95 0.03 300);
+  --navy: oklch(0.38 0.088 248); /* Unstop Primary Deep Blue #1C4980 */
+  --navy-soft: oklch(0.44 0.04 250);
+  --royal: oklch(0.55 0.198 250); /* Unstop Electric Blue #0073E6 */
+  --violet: oklch(0.42 0.11 252);
+  --unstop-blue: oklch(0.38 0.088 248);
+  --unstop-yellow: oklch(0.84 0.178 85); /* Unstop Signature Accent Yellow #FFC500 */
+  --unstop-yellow-soft: oklch(0.98 0.025 88);
+  --sky-soft: oklch(0.965 0.012 245);
+  --lavender: oklch(0.98 0.025 88);
 }
 
 @theme inline {
-  --gradient-brand: linear-gradient(120deg, var(--royal), var(--violet));
+  --gradient-brand: linear-gradient(120deg, #1C4980, #0073E6);
 }
 
 @layer base {

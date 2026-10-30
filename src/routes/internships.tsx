@@ -1,29 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Briefcase } from "lucide-react";
-import { SectionPage } from "@/components/skillorbit/SectionPage";
+import { Navbar } from "@/components/skillorbit/Navbar";
+import { UnstopOpportunitiesHub } from "@/components/skillorbit/UnstopOpportunitiesHub";
+import { Footer } from "@/components/skillorbit/Footer";
 
 export const Route = createFileRoute("/internships")({
   head: () => ({
     meta: [
-      { title: "Internships — SkillOrbit" },
-      {
-        name: "description",
-        content: "Verified student internships from SkillOrbit hiring partners.",
-      },
-      { property: "og:title", content: "Internships — SkillOrbit" },
-      {
-        property: "og:description",
-        content: "Verified student internships from SkillOrbit hiring partners.",
-      },
-      { property: "og:type", content: "website" },
+      { title: "Student Internships — Unstop Style Career Hub" },
+      { name: "description", content: "Paid verified internships with 1-click applications." },
     ],
   }),
   component: () => (
-    <SectionPage
-      icon={Briefcase}
-      title="Internship board loading"
-      description="Thousands of verified internships from hiring partners — with one-click applications — are being finalized."
-      ctaLabel="Get notified"
-    />
+    <div className="min-h-screen bg-slate-50/50">
+      <Navbar />
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <UnstopOpportunitiesHub
+          initialKind="internship"
+          pageTitle="Verified Student Internships"
+          pageSubtitle="Explore remote, hybrid, and campus summer internships with guaranteed stipends"
+        />
+      </main>
+      <Footer />
+    </div>
   ),
 });

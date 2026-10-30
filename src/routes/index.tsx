@@ -1,33 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/skillorbit/Navbar";
-import { Hero } from "@/components/skillorbit/Hero";
+import { StudentDashboard } from "@/components/skillorbit/StudentDashboard";
 import { CourseCategories } from "@/components/skillorbit/CourseCategories";
 import { FeaturedCourses } from "@/components/skillorbit/FeaturedCourses";
-import { LearningJourney } from "@/components/skillorbit/LearningJourney";
-import { InternshipsHackathons } from "@/components/skillorbit/InternshipsHackathons";
-import { JobsSection } from "@/components/skillorbit/JobsSection";
-import { AIFeatures } from "@/components/skillorbit/AIFeatures";
-import { DashboardPreview } from "@/components/skillorbit/DashboardPreview";
+import { UnstopOpportunitiesHub } from "@/components/skillorbit/UnstopOpportunitiesHub";
 import { Footer } from "@/components/skillorbit/Footer";
 import { useReveal } from "@/hooks/use-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SkillOrbit — Discover Your Potential. Build Your Future." },
+      { title: "Student Career Hub — Unstop Style Talent & Learning Ecosystem" },
       {
         name: "description",
         content:
-          "Learn, practice and get hired on SkillOrbit: 700+ courses, AI mock interviews with ElevenLabs, hackathons, internships and jobs for students.",
+          "SkillOrbit Student Career Hub — track courses, AI mock interviews, internships and career progress.",
       },
-      { property: "og:title", content: "SkillOrbit — Discover Your Potential. Build Your Future." },
-      {
-        property: "og:description",
-        content:
-          "Learn, practice and get hired on SkillOrbit: 700+ courses, AI mock interviews, hackathons, internships and jobs for students.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -37,17 +25,23 @@ function Index() {
   useReveal();
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50/50">
       <Navbar />
       <main>
-        <Hero />
-        <CourseCategories />
-        <FeaturedCourses />
-        <LearningJourney />
-        <InternshipsHackathons />
-        <JobsSection />
-        <AIFeatures />
-        <DashboardPreview />
+        {/* Direct Student Dashboard */}
+        <StudentDashboard />
+
+        {/* Explore Hub Catalog below */}
+        <div className="border-t border-border bg-white pt-12 pb-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+            <UnstopOpportunitiesHub
+              pageTitle="Campus Opportunities & Competitions"
+              pageSubtitle="Direct 1-click applications for verified corporate internships, hackathons, and fresher jobs"
+            />
+            <CourseCategories />
+            <FeaturedCourses />
+          </div>
+        </div>
       </main>
       <Footer />
     </div>

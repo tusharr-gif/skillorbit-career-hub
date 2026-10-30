@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
 
 export function LearningJourney() {
-  const [activeStep, setActiveStep] = useState(3); // AI Mock Interview highlighted by default
+  const [activeStep, setActiveStep] = useState(2); // AI Mock Interview highlighted by default
   const step = journeySteps[activeStep] ?? journeySteps[0]!;
 
   return (
@@ -18,7 +18,7 @@ export function LearningJourney() {
         />
 
         {/* Step rail */}
-        <div className="reveal mt-12 grid grid-cols-5 gap-2 sm:gap-4">
+        <div className="reveal mt-12 grid grid-cols-4 gap-2 sm:gap-4">
           {journeySteps.map((s, i) => (
             <button
               key={s.id}

@@ -220,24 +220,16 @@ export type JourneyStep = {
 
 export const journeySteps: JourneyStep[] = [
   {
-    id: "learn",
-    label: "01 · Learn",
-    title: "Structured, expert-led courses",
+    id: "lp",
+    label: "01 · L&P",
+    title: "Learn & Practice in One Integrated Flow",
     description:
-      "Bite-sized video lessons, guided projects and downloadable notes across 700+ career-focused courses.",
+      "Structured video modules integrated directly with the 100-Day Coding Sprint, hands-on algorithm labs, and live in-browser compiler.",
     icon: Layers,
   },
   {
-    id: "practice",
-    label: "02 · Practice",
-    title: "Hands-on labs & coding challenges",
-    description:
-      "Apply every concept in-browser with auto-graded labs, real datasets and company-style problem sets.",
-    icon: FlaskConical,
-  },
-  {
     id: "quiz",
-    label: "03 · Quiz",
+    label: "02 · Quiz & Tests",
     title: "Adaptive quizzes & mock tests",
     description:
       "Timed assessments that adapt to your accuracy and surface exactly which topics need another pass.",
@@ -245,7 +237,7 @@ export const journeySteps: JourneyStep[] = [
   },
   {
     id: "interview",
-    label: "04 · AI Mock Interview",
+    label: "03 · AI Mock Interview",
     title: "AI mock interview with ElevenLabs",
     description:
       "A realistic voice interview powered by ElevenLabs — get scored on clarity, structure and confidence instantly.",
@@ -254,10 +246,10 @@ export const journeySteps: JourneyStep[] = [
   },
   {
     id: "certificate",
-    label: "05 · Certificate",
-    title: "Verified certificate & portfolio",
+    label: "04 · Certify & Apply",
+    title: "Verified certificate & 1-click apply",
     description:
-      "Earn a shareable certificate, a verified skill passport and a portfolio page recruiters can trust.",
+      "Earn a shareable certificate, a verified skill passport and 1-click apply to top companies on Unstop.",
     icon: Award,
   },
 ];

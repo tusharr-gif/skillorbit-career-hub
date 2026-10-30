@@ -54,7 +54,11 @@ export function FeaturedCourses() {
           {filtered.map((course, i) => (
             <article
               key={course.id}
-              className="card-lift group flex flex-col overflow-hidden rounded-3xl border border-border bg-white"
+              onClick={() => {
+                const el = document.getElementById("c-track-container");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="card-lift group flex flex-col overflow-hidden rounded-3xl border border-border bg-white cursor-pointer"
             >
               {/* Cover */}
               <div className="relative h-40 bg-gradient-to-br from-royal via-violet to-royal">
@@ -120,9 +124,17 @@ export function FeaturedCourses() {
                       ₹{course.originalPrice.toLocaleString("en-IN")}
                     </span>
                   </div>
-                  <span className="rounded-lg bg-sky-soft px-3 py-1.5 text-xs font-extrabold text-royal transition-colors group-hover:bg-royal group-hover:text-white">
-                    Enroll now
-                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const el = document.getElementById("c-track-container");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="rounded-lg bg-sky-soft px-3 py-1.5 text-xs font-extrabold text-royal transition-colors group-hover:bg-royal group-hover:text-white"
+                  >
+                    Start Course & AI Track
+                  </button>
                 </div>
               </div>
             </article>

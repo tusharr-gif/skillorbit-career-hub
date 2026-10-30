@@ -139,10 +139,10 @@ export function DashboardPreview() {
           </div>
           <div className="flex shrink-0 flex-wrap justify-center gap-3">
             <a
-              href="#"
+              href="/"
               className="bg-gradient-brand inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet/30 transition-transform hover:scale-[1.03]"
             >
-              Create free account
+              Open Full Dashboard
               <ArrowRight className="h-4 w-4" />
             </a>
             <a

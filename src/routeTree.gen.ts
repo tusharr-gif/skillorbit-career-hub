@@ -10,11 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HackathonsRouteImport } from './routes/hackathons'
 import { Route as InternshipsRouteImport } from './routes/internships'
+import { Route as InterviewRouteImport } from './routes/interview'
 import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LpRouteImport } from './routes/lp'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -24,9 +29,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentsRoute = AssessmentsRouteImport.update({
+  id: '/assessments',
+  path: '/assessments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CoursesRoute = CoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HackathonsRoute = HackathonsRouteImport.update({
@@ -39,14 +54,29 @@ const InternshipsRoute = InternshipsRouteImport.update({
   path: '/internships',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterviewRoute = InterviewRouteImport.update({
+  id: '/interview',
+  path: '/interview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LpRoute = LpRouteImport.update({
+  id: '/lp',
+  path: '/lp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpportunitiesRoute = OpportunitiesRouteImport.update({
@@ -67,22 +97,32 @@ const SignupRoute = SignupRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
   '/courses': typeof CoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/hackathons': typeof HackathonsRoute
   '/internships': typeof InternshipsRoute
+  '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/lp': typeof LpRoute
   '/opportunities': typeof OpportunitiesRoute
   '/practice': typeof PracticeRoute
   '/signup': typeof SignupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
   '/courses': typeof CoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/hackathons': typeof HackathonsRoute
   '/internships': typeof InternshipsRoute
+  '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/lp': typeof LpRoute
   '/opportunities': typeof OpportunitiesRoute
   '/practice': typeof PracticeRoute
   '/signup': typeof SignupRoute
@@ -90,11 +130,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
   '/courses': typeof CoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/hackathons': typeof HackathonsRoute
   '/internships': typeof InternshipsRoute
+  '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
+  '/lp': typeof LpRoute
   '/opportunities': typeof OpportunitiesRoute
   '/practice': typeof PracticeRoute
   '/signup': typeof SignupRoute
@@ -103,33 +148,48 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assessments'
     | '/courses'
+    | '/dashboard'
     | '/hackathons'
     | '/internships'
+    | '/interview'
     | '/jobs'
+    | '/leaderboard'
     | '/login'
+    | '/lp'
     | '/opportunities'
     | '/practice'
     | '/signup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/assessments'
     | '/courses'
+    | '/dashboard'
     | '/hackathons'
     | '/internships'
+    | '/interview'
     | '/jobs'
+    | '/leaderboard'
     | '/login'
+    | '/lp'
     | '/opportunities'
     | '/practice'
     | '/signup'
   id:
     | '__root__'
     | '/'
+    | '/assessments'
     | '/courses'
+    | '/dashboard'
     | '/hackathons'
     | '/internships'
+    | '/interview'
     | '/jobs'
+    | '/leaderboard'
     | '/login'
+    | '/lp'
     | '/opportunities'
     | '/practice'
     | '/signup'
@@ -137,11 +197,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssessmentsRoute: typeof AssessmentsRoute
   CoursesRoute: typeof CoursesRoute
+  DashboardRoute: typeof DashboardRoute
   HackathonsRoute: typeof HackathonsRoute
   InternshipsRoute: typeof InternshipsRoute
+  InterviewRoute: typeof InterviewRoute
   JobsRoute: typeof JobsRoute
+  LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
+  LpRoute: typeof LpRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
   PracticeRoute: typeof PracticeRoute
   SignupRoute: typeof SignupRoute
@@ -156,11 +221,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessments': {
+      id: '/assessments'
+      path: '/assessments'
+      fullPath: '/assessments'
+      preLoaderRoute: typeof AssessmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/courses': {
       id: '/courses'
       path: '/courses'
       fullPath: '/courses'
       preLoaderRoute: typeof CoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hackathons': {
@@ -177,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InternshipsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interview': {
+      id: '/interview'
+      path: '/interview'
+      fullPath: '/interview'
+      preLoaderRoute: typeof InterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs': {
       id: '/jobs'
       path: '/jobs'
@@ -184,11 +270,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lp': {
+      id: '/lp'
+      path: '/lp'
+      fullPath: '/lp'
+      preLoaderRoute: typeof LpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/opportunities': {
@@ -217,11 +317,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssessmentsRoute: AssessmentsRoute,
   CoursesRoute: CoursesRoute,
+  DashboardRoute: DashboardRoute,
   HackathonsRoute: HackathonsRoute,
   InternshipsRoute: InternshipsRoute,
+  InterviewRoute: InterviewRoute,
   JobsRoute: JobsRoute,
+  LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,
+  LpRoute: LpRoute,
   OpportunitiesRoute: OpportunitiesRoute,
   PracticeRoute: PracticeRoute,
   SignupRoute: SignupRoute,

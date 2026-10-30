@@ -1,29 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FlaskConical } from "lucide-react";
-import { SectionPage } from "@/components/skillorbit/SectionPage";
+import { Navbar } from "@/components/skillorbit/Navbar";
+import { LearnAndPracticeHub } from "@/components/skillorbit/LearnAndPracticeHub";
+import { Footer } from "@/components/skillorbit/Footer";
 
 export const Route = createFileRoute("/practice")({
   head: () => ({
     meta: [
-      { title: "Practice — SkillOrbit" },
-      {
-        name: "description",
-        content: "Hands-on labs, coding challenges and adaptive quizzes on SkillOrbit.",
-      },
-      { property: "og:title", content: "Practice — SkillOrbit" },
-      {
-        property: "og:description",
-        content: "Hands-on labs, coding challenges and adaptive quizzes on SkillOrbit.",
-      },
-      { property: "og:type", content: "website" },
+      { title: "L&P (Learn & Practice) — SkillOrbit" },
+      { name: "description", content: "Merged Learn & Practice hub for coding sprints and courses." },
     ],
   }),
   component: () => (
-    <SectionPage
-      icon={FlaskConical}
-      title="Practice arena on the way"
-      description="Auto-graded labs, company-style problem sets and adaptive mock tests — the practice arena opens soon."
-      ctaLabel="Get notified"
-    />
+    <div className="min-h-screen bg-slate-50/50">
+      <Navbar />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <LearnAndPracticeHub />
+      </main>
+      <Footer />
+    </div>
   ),
 });

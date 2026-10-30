@@ -1,29 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Trophy } from "lucide-react";
-import { SectionPage } from "@/components/skillorbit/SectionPage";
+import { Navbar } from "@/components/skillorbit/Navbar";
+import { UnstopOpportunitiesHub } from "@/components/skillorbit/UnstopOpportunitiesHub";
+import { Footer } from "@/components/skillorbit/Footer";
 
 export const Route = createFileRoute("/hackathons")({
   head: () => ({
     meta: [
-      { title: "Hackathons — SkillOrbit" },
-      {
-        name: "description",
-        content: "Live hackathons, team registration and prize pools on SkillOrbit.",
-      },
-      { property: "og:title", content: "Hackathons — SkillOrbit" },
-      {
-        property: "og:description",
-        content: "Live hackathons, team registration and prize pools on SkillOrbit.",
-      },
-      { property: "og:type", content: "website" },
+      { title: "Hackathons & Innovation Challenges — Unstop Competitions" },
+      { name: "description", content: "Compete in corporate hackathons, team coding competitions, and case sprints." },
     ],
   }),
   component: () => (
-    <SectionPage
-      icon={Trophy}
-      title="Hackathon calendar incoming"
-      description="National-level hackathons with big prize pools, team matching and live leaderboards are being scheduled."
-      ctaLabel="Get notified"
-    />
+    <div className="min-h-screen bg-slate-50/50">
+      <Navbar />
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <UnstopOpportunitiesHub
+          initialKind="hackathon"
+          pageTitle="Live Hackathons & Competitions"
+          pageSubtitle="Form your team, build innovative projects, and win from cash prize pools"
+        />
+      </main>
+      <Footer />
+    </div>
   ),
 });

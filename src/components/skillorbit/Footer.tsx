@@ -25,8 +25,8 @@ const columns = [
     links: [
       { label: "About", href: "/opportunities" },
       { label: "Careers", href: "/jobs" },
-      { label: "Hire from SkillOrbit", href: "/signup" },
-      { label: "Contact", href: "/signup" },
+      { label: "Hire from SkillOrbit", href: "/jobs" },
+      { label: "Contact Support", href: "/opportunities" },
     ],
   },
 ];

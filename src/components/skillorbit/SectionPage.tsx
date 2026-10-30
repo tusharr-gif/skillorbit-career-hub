@@ -32,10 +32,10 @@ export function SectionPage({
           <p className="mt-4 text-base leading-relaxed text-navy-soft">{description}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/signup"
+              to="/"
               className="bg-gradient-brand rounded-xl px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet/25 transition-transform hover:scale-[1.03]"
             >
-              {ctaLabel}
+              Go to Dashboard
             </Link>
             <Link
               to="/"

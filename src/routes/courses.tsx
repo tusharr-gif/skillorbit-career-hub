@@ -1,26 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GraduationCap } from "lucide-react";
-import { SectionPage } from "@/components/skillorbit/SectionPage";
+import { Navbar } from "@/components/skillorbit/Navbar";
+import { LearnAndPracticeHub } from "@/components/skillorbit/LearnAndPracticeHub";
+import { Footer } from "@/components/skillorbit/Footer";
 
 export const Route = createFileRoute("/courses")({
   head: () => ({
     meta: [
-      { title: "Courses — SkillOrbit" },
-      { name: "description", content: "Browse 700+ career-focused courses on SkillOrbit." },
-      { property: "og:title", content: "Courses — SkillOrbit" },
-      {
-        property: "og:description",
-        content: "Browse 700+ career-focused courses on SkillOrbit.",
-      },
-      { property: "og:type", content: "website" },
+      { title: "L&P (Learn & Practice) — SkillOrbit" },
+      { name: "description", content: "Merged Learn & Practice hub for courses and coding sprints." },
     ],
   }),
   component: () => (
-    <SectionPage
-      icon={GraduationCap}
-      title="700+ courses, coming right up"
-      description="The full course catalog is being assembled — structured paths across programming, data, design, business, marketing and cloud."
-      ctaLabel="Get notified"
-    />
+    <div className="min-h-screen bg-slate-50/50">
+      <Navbar />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <LearnAndPracticeHub />
+      </main>
+      <Footer />
+    </div>
   ),
 });
