@@ -19,6 +19,8 @@
  */
 
 @theme inline {
+  --font-display: "Sora", "Manrope", sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -26,6 +28,12 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-royal: var(--royal);
+  --color-violet: var(--violet);
+  --color-sky-soft: var(--sky-soft);
+  --color-lavender: var(--lavender);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -59,6 +67,11 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
 }
 
 :root {
@@ -132,6 +145,19 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+:root {
+  --navy: oklch(0.235 0.058 267);
+  --navy-soft: oklch(0.42 0.055 267);
+  --royal: oklch(0.53 0.21 264);
+  --violet: oklch(0.52 0.22 296);
+  --sky-soft: oklch(0.94 0.03 255);
+  --lavender: oklch(0.95 0.03 300);
+}
+
+@theme inline {
+  --gradient-brand: linear-gradient(120deg, var(--royal), var(--violet));
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -140,5 +166,106 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+/* ---- SkillOrbit utilities ---- */
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-gradient-brand {
+  background: linear-gradient(115deg, var(--royal) 10%, var(--violet) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-brand {
+  background-image: linear-gradient(115deg, var(--royal) 0%, var(--violet) 100%);
+}
+
+.bg-gradient-brand-soft {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--royal) 8%, white),
+    color-mix(in oklab, var(--violet) 6%, white)
+  );
+}
+
+.card-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 18px 40px -18px color-mix(in oklab, var(--navy) 28%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--royal) 18%, transparent);
+}
+
+.glass-nav {
+  background: color-mix(in oklab, white 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--float-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(var(--float-rotate, 0deg));
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--royal) 35%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
