@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
 
 const tagStyles: Record<string, string> = {
-  Bestseller: "bg-amber-400/15 text-amber-600",
-  New: "bg-royal/10 text-royal",
-  Trending: "bg-violet/10 text-violet",
+  Bestseller: "bg-amber-300 text-amber-950",
+  New: "bg-white text-royal",
+  Trending: "bg-white text-violet",
 };
 
 export function FeaturedCourses() {
