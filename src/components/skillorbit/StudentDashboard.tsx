@@ -272,7 +272,7 @@ export function StudentDashboard() {
 
               <button
                 type="button"
-                onClick={() => setActiveTab("practice")}
+                onClick={() => setActiveTab("lp")}
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-bold text-navy shadow-sm transition-colors hover:bg-sky-soft hover:border-royal/30"
               >
                 <Code2 className="h-4 w-4 text-royal" />
@@ -345,31 +345,36 @@ export function StudentDashboard() {
           </div>
 
           {/* Navigation Tabs Bar */}
-          <div className="mt-8 flex overflow-x-auto pb-1 scrollbar-none">
-            <div className="inline-flex rounded-2xl border border-border bg-slate-100/90 p-1.5 shadow-inner">
+          <div className="mt-8 w-full overflow-x-auto pb-2 scrollbar-none">
+            <div className="inline-flex min-w-max items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1.5 shadow-inner">
               {[
-                { id: "pathway", label: "🚀 Core Journey (6 Stages)" },
-                { id: "overview", label: "Overview & Activity" },
-                { id: "lp", label: "L&P (Learn & Practice)" },
-                { id: "interview", label: "AI Mock Interview" },
-                { id: "assessments", label: "Quizzes & Tests" },
-                { id: "applications", label: "Applications Tracker" },
-                { id: "certificates", label: "Certificates & Badges" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as TabKey)}
-                  className={cn(
-                    "whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm",
-                    activeTab === tab.id
-                      ? "bg-white text-navy shadow-sm font-extrabold"
-                      : "text-navy-soft hover:text-navy",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
+                { id: "pathway", label: "Core Journey (6 Stages)", icon: Rocket, iconColor: "text-violet-600" },
+                { id: "overview", label: "Overview & Activity", icon: TrendingUp, iconColor: "text-blue-600" },
+                { id: "lp", label: "L&P (Learn & Practice)", icon: Code2, iconColor: "text-emerald-600" },
+                { id: "interview", label: "AI Mock Interview", icon: Mic, iconColor: "text-purple-600" },
+                { id: "assessments", label: "Quizzes & Tests", icon: Award, iconColor: "text-amber-600" },
+                { id: "applications", label: "Applications Tracker", icon: Target, iconColor: "text-sky-600" },
+                { id: "certificates", label: "Certificates & Badges", icon: Trophy, iconColor: "text-amber-500" },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id as TabKey)}
+                    className={cn(
+                      "inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm",
+                      isActive
+                        ? "bg-white text-navy shadow-sm font-black"
+                        : "text-slate-600 hover:text-navy hover:bg-white/60",
+                    )}
+                  >
+                    <Icon className={cn("h-4 w-4 shrink-0 transition-transform", isActive ? cn(tab.iconColor, "scale-110") : "text-slate-400")} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

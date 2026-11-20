@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/skillorbit/Navbar";
-import { LearnAndPracticeHub } from "@/components/skillorbit/LearnAndPracticeHub";
+import { SimpleAppFlow } from "@/components/skillorbit/SimpleAppFlow";
 import { Footer } from "@/components/skillorbit/Footer";
 
 export const Route = createFileRoute("/courses")({
   head: () => ({
     meta: [
-      { title: "L&P (Learn & Practice) — SkillOrbit" },
-      { name: "description", content: "Merged Learn & Practice hub for courses and coding sprints." },
+      { title: "Step 1: Course Learning Track — SkillOrbit" },
+      { name: "description", content: "Interactive course curriculum and lessons." },
     ],
   }),
   component: () => (
     <div className="min-h-screen bg-slate-50/50">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <LearnAndPracticeHub />
+      <main>
+        <SimpleAppFlow initialStep={1} />
       </main>
       <Footer />
     </div>
